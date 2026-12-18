@@ -7,7 +7,7 @@ import { cardArt, suitGlyph, rivalArt, playerArt } from './art.js';
 import { weatherForTurn, effectivePower, counterBonus } from './state.js';
 
 const KIND_ICON = { strike: '⚔', guard: '🛡', heal: '✚', draw: '▦', surge: '🔥' };
-const KIND_WORD = { strike: 'DMG', guard: 'SHIELD', heal: 'HEAL', draw: 'DRAW', surge: 'BARA' };
+const KIND_WORD = { strike: 'DMG', guard: 'SHIELD', heal: 'HEAL', draw: 'DRAW', surge: 'ENERGY' };
 
 export function cardHtml(game, handCard, opts = {}) {
   const card = CARD_BY_ID[handCard.id];
@@ -27,7 +27,7 @@ export function cardHtml(game, handCard, opts = {}) {
     <span class="card-sub">${card.sub}</span>
     <span class="card-text">${card.text}</span>
     <span class="card-power ${boosted ? 'boosted' : ''}">${KIND_ICON[card.kind]} ${power}<small>${KIND_WORD[card.kind]}</small></span>
-    ${counter ? '<span class="card-counter">SELERA +2!</span>' : ''}
+    ${counter ? '<span class="card-counter">COUNTER +2!</span>' : ''}
     ${opts.key ? `<span class="card-key">${opts.key}</span>` : ''}
   </button>`;
 }
@@ -50,18 +50,20 @@ function baraHtml(side) {
   for (let i = 0; i < Math.max(side.maxEnergy, side.energy); i++) {
     pips += `<span class="bara ${i < side.energy ? 'lit' : ''}">🔥</span>`;
   }
-  return `<div class="bara-box" title="bara energy">${pips}<b>${side.energy}/${side.maxEnergy} BARA</b></div>`;
+  return `<div class="bara-box" title="bara energy — pays card costs">${pips}<b>ENERGY ${side.energy}/${side.maxEnergy}</b></div>`;
 }
 
 function wheelHtml(game) {
+  // Arrowed cycle with names, readable at thumbnail size:
+  // KOPI ➜ ES ➜ SUSU ➜ GULA ➜ KOPI (each beats the next, +2).
   const intentSuit = game.intent ? CARD_BY_ID[game.intent.id].suit : null;
   const cells = SUIT_ORDER.map((s) => {
     const beats = SUITS[s].beats;
     const hot = intentSuit === beats;
-    return `<span class="wheel-cell ${hot ? 'hot' : ''}" title="${SUITS[s].name} ${SUITS[s].verb} ${SUITS[beats].name}">${suitGlyph(s, 20)}<i>➜</i>${suitGlyph(beats, 15)}</span>`;
+    return `<span class="wheel-cell ${hot ? 'hot' : ''}" title="${SUITS[s].name} ${SUITS[s].verb} ${SUITS[beats].name}">${suitGlyph(s, 17)}<b>${SUITS[s].name}</b><i>➜</i><b>${SUITS[beats].name}</b></span>`;
   }).join('');
   return `<div class="wheel" title="Counter wheel: play a suit that beats the rival's next card for +2">
-    <b>COUNTER WHEEL</b><div>${cells}</div></div>`;
+    <b>COUNTER WHEEL · +2</b><div>${cells}</div></div>`;
 }
 
 function ladderHtml(stage, wins) {
@@ -72,9 +74,9 @@ function ladderHtml(stage, wins) {
 function bannerHtml(game) {
   const ev = game.lastPlayed;
   if (!ev) return '';
-  if (ev.counter && ev.chain) return '<div class="banner banner-gold">SELERA + RACIKAN! ☕💥</div>';
-  if (ev.counter) return '<div class="banner banner-gold">SELERA! Counter +2 ☕</div>';
-  if (ev.chain) return '<div class="banner">RACIKAN! Chain +2 🔥</div>';
+  if (ev.counter && ev.chain) return '<div class="banner banner-gold">COUNTER + CHAIN! +4 ☕💥</div>';
+  if (ev.counter) return '<div class="banner banner-gold">COUNTER! +2 ☕</div>';
+  if (ev.chain) return '<div class="banner">CHAIN! +2 🔥</div>';
   if (ev.dealt >= 9) return `<div class="banner banner-red">-${ev.dealt} 💥</div>`;
   return '';
 }
@@ -112,12 +114,13 @@ export function renderPlay(game) {
       </div>
       <div class="foe-hand">${foeBacks}<span class="deck-count">DECK ${game.foe.deck.length}</span></div>
       <div class="intent-box">
-        <span class="intent-label">⚠ RIVAL'S NEXT CARD — READ IT &amp; COUNTER!</span>
+        <span class="intent-label">⚠ RIVAL'S NEXT CARD<br><small>READ IT &amp; COUNTER +2</small></span>
         ${intentCard ? cardHtml(game, game.intent, { who: 'foe', small: true }) : '<div class="intent-none">…</div>'}
       </div>
     </section>
 
     <section class="table-row">
+      ${game.frozenShot ? `<div class="deal-trail" aria-hidden="true"><i class="trail t1"></i><i class="trail t2"></i><i class="trail t3"></i>${cardHtml(game, { uid: 0, id: 'sanger' }, { who: 'player', small: true })}</div>` : ''}
       ${last}
       <div class="table-center">
         ${bannerHtml(game)}
@@ -185,8 +188,8 @@ function statsHtml(game) {
   const s = game.stats;
   return `<div class="stats-row">
     <span><b>${s.damage}</b><small>damage dealt</small></span>
-    <span><b>${s.counters}</b><small>SELERA counters</small></span>
-    <span><b>${s.combos}</b><small>RACIKAN chains</small></span>
+    <span><b>${s.counters}</b><small>counters +2</small></span>
+    <span><b>${s.combos}</b><small>chains +2</small></span>
     <span><b>${game.turn}</b><small>rounds</small></span>
     <span><b>★ ${game.campaign.score}</b><small>score</small></span>
   </div>`;
@@ -200,8 +203,9 @@ export function renderWin(game) {
       <span class="boon-icon">${{ flame: '🔥', chair: '🪑', cart: '🛒', book: '📖', umbrella: '☂️', heart: '♥' }[boon.icon]}</span>
       <b>${boon.name}</b><small>${boon.text}</small><span class="boon-pick">TAKE IT</span></button>`;
   }).join('');
-  const confetti = Array.from({ length: 42 }, (_, i) =>
-    `<i class="confetti c${i % 6}" style="left:${(i * 37) % 100}%;animation-delay:${(i % 12) * 0.14}s"></i>`).join('');
+  const confetti = Array.from({ length: 64 }, (_, i) => game.frozenShot
+    ? `<i class="confetti frozen c${i % 6}" style="left:${(i * 37) % 100}%;top:${(i * 53) % 92}%;transform:rotate(${(i * 47) % 360}deg)"></i>`
+    : `<i class="confetti c${i % 6}" style="left:${(i * 37) % 100}%;animation-delay:${(i % 12) * 0.14}s"></i>`).join('');
   return `<div class="scene scene-end scene-win">
     <div class="awning"></div><div class="string-lights">${'<i></i>'.repeat(18)}</div>
     <div class="confetti-wrap">${confetti}</div>

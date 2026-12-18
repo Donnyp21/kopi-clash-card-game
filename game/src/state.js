@@ -3,6 +3,20 @@
 // render.js only draws this state; ai.js only chooses moves in it.
 import { CARDS, CARD_BY_ID, RIVALS, WEATHER, SUITS } from './cards.js';
 
+// The five systems, named up front so the outline reads as the design:
+// 1) telegraph + counter policy — the rival's next card sits face-up;
+//    strike it with the suit that beats it on the wheel for +2.
+// 2) RACIKAN chain — a second same-suit card in one turn gets +2.
+// 3) weather rotation — every 3 rounds the sky turns and boosts a suit.
+// 4) boon draft — after each win, draft 1 of 3 boons up the street.
+// 5) the 5-warung ladder — five rival keepers, ruder every rung.
+export const COUNTER_WHEEL = 'KOPI→ES→SUSU→GULA→KOPI'; // each suit beats the next
+export const COUNTER_BONUS = 2;        // telegraph read correctly (SELERA)
+export const RACIKAN_CHAIN_BONUS = 2;  // same-suit chain in one turn
+export const WEATHER_ROTATION_TURNS = 3;
+export const BOON_DRAFT_CHOICES = 3;
+export const WARUNG_LADDER_RUNGS = 5;
+
 export function makeRng(seed) {
   let a = (seed >>> 0) || 1;
   return () => {
@@ -33,7 +47,7 @@ function side(life, energy) {
 }
 
 export function weatherForTurn(turn) {
-  return WEATHER[Math.floor((turn - 1) / 3) % WEATHER.length];
+  return WEATHER[Math.floor((turn - 1) / WEATHER_ROTATION_TURNS) % WEATHER.length];
 }
 
 export function newCampaign(seed = 1) {
@@ -92,7 +106,7 @@ export function pickIntent(game, rng) {
 export function counterBonus(game, card) {
   if (!game.intent || card.kind !== 'strike') return 0;
   const intentSuit = CARD_BY_ID[game.intent.id].suit;
-  return SUITS[card.suit].beats === intentSuit ? 2 : 0;
+  return SUITS[card.suit].beats === intentSuit ? COUNTER_BONUS : 0;
 }
 
 export function weatherBonus(game, card) {
@@ -101,7 +115,7 @@ export function weatherBonus(game, card) {
 }
 
 export function chainBonus(game, who, card) {
-  return game[who].suitsThisTurn.includes(card.suit) ? 2 : 0;
+  return game[who].suitsThisTurn.includes(card.suit) ? RACIKAN_CHAIN_BONUS : 0;
 }
 
 // Headline power after weather, counter wheel, racikan chain and boons.
@@ -172,7 +186,7 @@ export function playCard(game, who, uid) {
     game.hintUid = null;
   }
   const whoName = who === 'player' ? 'You play' : `${game.rival.name} plays`;
-  log(game, `${whoName} ${card.name}${ev.dealt ? ` — ${ev.dealt} damage` : ''}${counter ? ' · SELERA! counter +2' : ''}${chain ? ' · RACIKAN chain +2' : ''}`);
+  log(game, `${whoName} ${card.name}${ev.dealt ? ` — ${ev.dealt} damage` : ''}${counter ? ' · COUNTER +2' : ''}${chain ? ' · CHAIN +2' : ''}`);
   checkWinner(game);
   return ev;
 }
@@ -207,7 +221,7 @@ export function startPlayerTurn(game) {
   if (game.campaign.boons.includes('langganan')) p.life = Math.min(p.maxLife, p.life + 2);
   drawCards(game, 'player', 1 + (game.campaign.boons.includes('gerobak') ? 1 : 0));
   const w = weatherForTurn(game.turn);
-  if ((game.turn - 1) % 3 === 0) log(game, `Weather turns: ${w.name} — ${w.text}`);
+  if ((game.turn - 1) % WEATHER_ROTATION_TURNS === 0) log(game, `Weather turns: ${w.name} — ${w.text}`);
   pickIntent(game);
 }
 
@@ -216,7 +230,7 @@ export function draftBoons(game) {
   const rng = game.rng || makeRng(99);
   const pool = ['bara', 'kursi', 'gerobak', 'resep', 'payung', 'langganan']
     .filter((b) => !game.campaign.boons.includes(b));
-  const picks = shuffled(pool, rng).slice(0, 3);
+  const picks = shuffled(pool, rng).slice(0, BOON_DRAFT_CHOICES);
   game.boonChoices = picks;
   return picks;
 }

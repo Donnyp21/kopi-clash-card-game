@@ -28,6 +28,7 @@ export function stageShot(shot) {
     game.stats = { damage: 34, combos: 4, counters: 3, cards: 13 };
     game.winner = 'player';
     game.screen = 'win';
+    game.frozenShot = true; // confetti frozen mid-fall
     game.boonChoices = ['gerobak', 'kursi', 'payung'];
     return game;
   }
@@ -63,10 +64,11 @@ export function stageShot(shot) {
   };
   game.log = [
     'Bang Jali plays Es Teh Manis — 4 damage.',
-    'You play Kopi Joss — 7 damage · SELERA! counter +2',
-    'You play Kopi Tubruk — 10 damage · SELERA! · RACIKAN chain +2',
+    'You play Kopi Joss — 7 damage · COUNTER +2',
+    'You play Kopi Tubruk — 10 damage · COUNTER +2 · CHAIN +2',
   ];
   game.phase = 'player';
   game.screen = 'play';
+  game.frozenShot = true; // mid-deal card sliding in with its trail
   return game;
 }

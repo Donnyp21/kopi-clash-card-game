@@ -221,3 +221,49 @@ button { font-family: inherit; cursor: pointer; }
 .help-card h2 { font-size: 32px; margin-bottom: 12px; }
 .help-card p { font-size: 17px; line-height: 1.45; margin-bottom: 11px; }
 .help-card .btn { width: 100%; margin-top: 6px; }
+
+/* ---------- GLM presentation revision: squint-test pass ----------
+   At 768x480 (0.6x) card values/life/banner already read; the intent
+   label, wheel names and counter tag did not. Bump those, name the
+   wheel arrows, unclip the hand's power badges, freeze the motion. */
+.intent-label { font-size: 19px; line-height: 1.12; color: #ffe3ea; }
+.intent-label small { font-size: 15px; letter-spacing: 1.2px; color: #ffd97a; }
+.wheel b { font-size: 15px; }
+.wheel-cell { font-size: 15.5px; gap: 4px; padding: 5px 0; }
+.wheel-cell b { font-size: 15.5px; letter-spacing: .4px; color: inherit; }
+.wheel-cell.hot b { color: #5a3418; }
+.card-counter { font-size: 15px; padding: 4px 9px; }
+.card-power { font-size: 30px; }
+.card-power small { font-size: 10.5px; }
+.card-cost { font-size: 27px; }
+.card-suit { font-size: 16px; }
+.life-num { font-size: 34px; }
+.life-label { font-size: 13px; }
+.bara-box b { font-size: 15px; }
+.keeper .rival-art { width: 62px; height: 68px; }
+.keeper-name b { font-size: 21px; }
+/* unclip: hand cards + badges must clear the 720px floor */
+.card { height: 178px; }
+.card-art-wrap { height: 62px; }
+.card-small { height: 148px; }
+.my-hand { padding-top: 12px; }
+.table-center { min-height: 112px; }
+.log { font-size: 14.5px; }
+/* frozen mid-deal: card sliding onto the table, ghost trail behind it */
+.deal-trail { position: absolute; left: 300px; top: -34px; z-index: 8; transform: rotate(-9deg); pointer-events: none; filter: drop-shadow(0 16px 18px rgba(0,0,0,.55)); }
+.deal-trail .card { animation: none; }
+.deal-trail .trail { position: absolute; width: 118px; height: 148px; border-radius: 15px; border: 3px solid rgba(255,243,214,.8); background: rgba(255,217,122,.28); }
+.deal-trail .t1 { left: -34px; top: 14px; opacity: .55; }
+.deal-trail .t2 { left: -66px; top: 28px; opacity: .34; }
+.deal-trail .t3 { left: -98px; top: 42px; opacity: .18; }
+.confetti.frozen { animation: none; width: 12px; height: 19px; }
+.wheel-cell { font-size: 14.5px; gap: 3px; white-space: nowrap; }
+.wheel-cell b { font-size: 14.5px; }
+.deal-trail { left: 232px; top: -56px; transform: rotate(-11deg) scale(.94); }
+.keeper .rival-art { width: 54px; height: 59px; }
+.life-num { font-size: 32px; }
+.keeper { padding-bottom: 4px; }
+.bara-box { margin-top: 1px; }
+.bara-box b { font-size: 13.5px; }
+
+.hero-slot { margin: 0 -3px; }
