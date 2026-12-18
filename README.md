@@ -44,3 +44,7 @@ no network: open `game/index.html` in desktop Chrome and play.
 Balance, simulated headlessly over 200 campaigns with a hint-greedy player:
 stage wins 167 / 147 / 105 / 89 / 67, champion 67/200, ~4.6 rounds a duel;
 a passive player loses. Built by **traviz** ☕ — *Warung Traviz, est. tonight.*
+
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/Donnyp21/kopi-clash-card-game/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/Donnyp21/kopi-clash-card-game/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
